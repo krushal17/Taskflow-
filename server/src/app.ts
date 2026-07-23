@@ -5,6 +5,9 @@ import morgan from 'morgan';
 import cookieParser from 'cookie-parser';
 import compression from 'compression';
 import { env } from './config/env';
+import authRoutes from './routes/authRoutes';
+import taskRoutes from './routes/taskRoutes';
+import { errorHandler } from './middleware/errorHandler';
 
 const app = express();
 
@@ -24,5 +27,10 @@ if (env.nodeEnv === 'development') {
 app.get('/api/health', (_req, res) => {
   res.json({ status: 'ok', timestamp: new Date().toISOString() });
 });
+
+app.use('/api/auth', authRoutes);
+app.use('/api/tasks', taskRoutes);
+
+app.use(errorHandler);
 
 export default app;
