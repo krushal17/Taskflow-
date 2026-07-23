@@ -4,3 +4,7 @@ dist/
 *.log
 .DS_Store
 coverage/
+server/.agents/
+server/.claude/
+server/.windsurf/
+server/skills-lock.json
