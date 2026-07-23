@@ -4,11 +4,13 @@ import { createTask } from '../../../lib/taskApi';
 import { TaskForm, type TaskFormData } from '../TaskForm';
 import { Card } from '../../../components/Card';
 import { ErrorState } from '../../../components/ErrorState';
+import { useToast } from '../../../components/Toast';
 
 export function TaskCreatePage() {
   const navigate = useNavigate();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const { addToast } = useToast();
 
   const handleSubmit = async (data: TaskFormData) => {
     setIsSubmitting(true);
@@ -18,6 +20,7 @@ export function TaskCreatePage() {
         ...data,
         dueDate: data.dueDate || null,
       });
+      addToast('Task created', 'success');
       navigate(`/tasks/${task.id}`);
     } catch (err: any) {
       setError(err?.error?.message || 'Failed to create task');

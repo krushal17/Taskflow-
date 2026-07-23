@@ -5,6 +5,7 @@ import { TaskForm, type TaskFormData } from '../TaskForm';
 import { Card } from '../../../components/Card';
 import { LoadingSpinner } from '../../../components/LoadingSpinner';
 import { ErrorState } from '../../../components/ErrorState';
+import { useToast } from '../../../components/Toast';
 
 export function TaskEditPage() {
   const { id } = useParams<{ id: string }>();
@@ -13,6 +14,7 @@ export function TaskEditPage() {
   const [loading, setLoading] = useState(true);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const { addToast } = useToast();
 
   useEffect(() => {
     if (!id) return;
@@ -40,6 +42,7 @@ export function TaskEditPage() {
         ...data,
         dueDate: data.dueDate || null,
       });
+      addToast('Task updated', 'success');
       navigate(`/tasks/${id}`);
     } catch (err: any) {
       setError(err?.error?.message || 'Failed to update task');

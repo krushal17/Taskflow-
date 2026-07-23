@@ -30,6 +30,7 @@ export function TaskDetailPage() {
   const [error, setError] = useState<string | null>(null);
   const [deleting, setDeleting] = useState(false);
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
+  const { addToast } = useToast();
 
   useEffect(() => {
     if (!id) return;
@@ -45,6 +46,7 @@ export function TaskDetailPage() {
     setDeleting(true);
     try {
       await deleteTask(id);
+      addToast('Task deleted', 'success');
       navigate('/tasks');
     } catch {
       setError('Failed to delete task');

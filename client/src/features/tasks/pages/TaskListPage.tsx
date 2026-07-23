@@ -14,6 +14,7 @@ import { Badge } from '../../../components/Badge';
 import { Card } from '../../../components/Card';
 import { ConfirmDialog } from '../../../components/ConfirmDialog';
 import { TaskFilterBar } from '../TaskFilterBar';
+import { useToast } from '../../../components/Toast';
 
 const statusBadge: Record<TaskStatus, 'success' | 'warning' | 'info' | 'default'> = {
   [TaskStatus.TODO]: 'default',
@@ -40,6 +41,7 @@ export function TaskListPage() {
   const [priorityFilter, setPriorityFilter] = useState('');
   const [deletingId, setDeletingId] = useState<string | null>(null);
   const [confirmDelete, setConfirmDelete] = useState<string | null>(null);
+  const { addToast } = useToast();
 
   const loadTasks = useCallback(async () => {
     setLoading(true);
@@ -65,13 +67,17 @@ export function TaskListPage() {
   }, [loadTasks]);
 
   const handleDelete = async (id: string) => {
+    const taskToDelete = tasks.find((t) => t.id === id);
+    setTasks((prev) => prev.filter((t) => t.id !== id));
     setDeletingId(id);
+    setConfirmDelete(null);
+    addToast('Task deleted', 'success');
     try {
       await deleteTask(id);
-      setConfirmDelete(null);
       loadTasks();
     } catch {
-      setError('Failed to delete task');
+      if (taskToDelete) setTasks((prev) => [...prev, taskToDelete]);
+      addToast('Failed to delete task', 'error');
     } finally {
       setDeletingId(null);
     }

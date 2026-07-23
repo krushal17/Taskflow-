@@ -12,6 +12,7 @@ import { TaskCreatePage } from './features/tasks/pages/TaskCreatePage';
 import { TaskDetailPage } from './features/tasks/pages/TaskDetailPage';
 import { TaskEditPage } from './features/tasks/pages/TaskEditPage';
 import { LoadingSpinner } from './components/LoadingSpinner';
+import { ToastProvider } from './components/Toast';
 
 export default function App() {
   const dispatch = useAppDispatch();
@@ -35,6 +36,7 @@ export default function App() {
   }
 
   return (
+    <ToastProvider>
     <Routes>
       <Route element={<AuthLayout />}>
         <Route path="/login" element={<LoginPage />} />
@@ -50,5 +52,6 @@ export default function App() {
       </Route>
       <Route path="*" element={<Navigate to="/tasks" replace />} />
     </Routes>
+    </ToastProvider>
   );
 }
