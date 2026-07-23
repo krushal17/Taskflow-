@@ -10,6 +10,7 @@ export function TaskCreatePage() {
   const navigate = useNavigate();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [tagIds, setTagIds] = useState<string[]>([]);
   const { addToast } = useToast();
 
   const handleSubmit = async (data: TaskFormData) => {
@@ -19,6 +20,7 @@ export function TaskCreatePage() {
       const { task } = await createTask({
         ...data,
         dueDate: data.dueDate || null,
+        recurring: data.recurring || undefined,
       });
       addToast('Task created', 'success');
       navigate(`/tasks/${task.id}`);
@@ -40,7 +42,7 @@ export function TaskCreatePage() {
         <p className="text-sm text-(--color-text-secondary) mt-1">Add a new task to your list</p>
       </div>
       <Card className="p-6">
-        <TaskForm onSubmit={handleSubmit} isSubmitting={isSubmitting} submitLabel="Create task" />
+        <TaskForm onSubmit={handleSubmit} isSubmitting={isSubmitting} submitLabel="Create task" tagIds={tagIds} onTagChange={setTagIds} />
       </Card>
     </div>
   );

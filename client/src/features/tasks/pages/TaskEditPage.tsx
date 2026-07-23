@@ -11,6 +11,7 @@ export function TaskEditPage() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const [task, setTask] = useState<TaskFormData | null>(null);
+  const [tagIds, setTagIds] = useState<string[]>([]);
   const [loading, setLoading] = useState(true);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -27,7 +28,9 @@ export function TaskEditPage() {
           status: task.status as any,
           priority: task.priority as any,
           dueDate: task.dueDate ? task.dueDate.split('T')[0] : '',
+          recurring: task.recurring,
         });
+        if (task.tags) setTagIds(task.tags.map((t) => t.tagId));
       })
       .catch((err) => setError(err?.error?.message || 'Failed to load task'))
       .finally(() => setLoading(false));
@@ -41,6 +44,7 @@ export function TaskEditPage() {
       await updateTask(id, {
         ...data,
         dueDate: data.dueDate || null,
+        recurring: data.recurring || undefined,
       });
       addToast('Task updated', 'success');
       navigate(`/tasks/${id}`);
@@ -77,6 +81,8 @@ export function TaskEditPage() {
             onSubmit={handleSubmit}
             isSubmitting={isSubmitting}
             submitLabel="Update task"
+            tagIds={tagIds}
+            onTagChange={setTagIds}
           />
         )}
       </Card>

@@ -24,31 +24,104 @@ enum TaskPriority {
   HIGH
 }
 
+enum Recurrence {
+  DAILY
+  WEEKLY
+  MONTHLY
+}
+
 model User {
+  id           String   @id @default(uuid())
+  email        String   @unique
+  password     String
+  name         String
+  role         Role     @default(USER)
+  tokenVersion Int      @default(0)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+  tasks        Task[]
+  comments     Comment[]
+  activities   Activity[]
+}
+
+model Tag {
+  id    String    @id @default(uuid())
+  name  String    @unique
+  color String    @default("#3b82f6")
+  tasks TaskTag[]
+}
+
+model TaskTag {
+  taskId String
+  tagId  String
+  task   Task @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  tag    Tag  @relation(fields: [tagId], references: [id], onDelete: Cascade)
+
+  @@id([taskId, tagId])
+}
+
+model Comment {
   id        String   @id @default(uuid())
-  email     String   @unique
-  password  String
-  name      String
-  role      Role     @default(USER)
+  content   String
+  taskId    String
+  userId    String
+  task      Task     @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-  tasks     Task[]
+
+  @@index([taskId])
+  @@index([userId])
+}
+
+model Activity {
+  id        String   @id @default(uuid())
+  action    String
+  details   String?
+  taskId    String
+  userId    String
+  task      Task     @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@index([taskId])
+  @@index([userId, createdAt])
+}
+
+model TaskDependency {
+  id          String @id @default(uuid())
+  taskId      String
+  dependsOnId String
+  task        Task   @relation("TaskDeps", fields: [taskId], references: [id], onDelete: Cascade)
+  dependsOn   Task   @relation("DependsOn", fields: [dependsOnId], references: [id], onDelete: Cascade)
+
+  @@unique([taskId, dependsOnId])
+  @@index([taskId])
+  @@index([dependsOnId])
 }
 
 model Task {
-  id          String       @id @default(uuid())
-  title       String
-  description String?
-  status      TaskStatus   @default(TODO)
-  priority    TaskPriority @default(MEDIUM)
-  dueDate     DateTime?
-  createdAt   DateTime     @default(now())
-  updatedAt   DateTime     @updatedAt
-  userId      String
-  user        User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  id              String         @id @default(uuid())
+  title           String
+  description     String?
+  status          TaskStatus     @default(TODO)
+  priority        TaskPriority   @default(MEDIUM)
+  dueDate         DateTime?
+  sortOrder       Int            @default(0)
+  recurring       Recurrence?
+  recurringNext   DateTime?
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime       @updatedAt
+  userId          String
+  user            User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tags            TaskTag[]
+  comments        Comment[]
+  activities      Activity[]
+  dependencies    TaskDependency[] @relation("TaskDeps")
+  dependedOnBy    TaskDependency[] @relation("DependsOn")
 
   @@index([userId])
   @@index([userId, status])
   @@index([userId, priority])
+  @@index([userId, sortOrder])
   @@index([userId, createdAt])
 }

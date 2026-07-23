@@ -1,9 +1,9 @@
 import { Response, NextFunction } from 'express';
 import { AppError } from '../utils/AppError';
-import type { AuthRequest } from './authenticate';
+import type { AuthenticatedRequest } from './authenticate';
 
 export function authorize(...roles: string[]) {
-  return (req: AuthRequest, _res: Response, next: NextFunction) => {
+  return (req: AuthenticatedRequest, _res: Response, next: NextFunction) => {
     if (!req.userRole) {
       return next(new AppError(401, 'Not authenticated', 'UNAUTHORIZED'));
     }

@@ -39,3 +39,19 @@ export async function updateTask(id: string, data: Partial<Task>): Promise<{ tas
 export async function deleteTask(id: string): Promise<void> {
   return api.delete<void>(`/tasks/${id}`);
 }
+
+export async function batchUpdateStatus(ids: string[], status: string) {
+  return api.post('/tasks/batch/status', { ids, status });
+}
+
+export async function batchDeleteTasks(ids: string[]) {
+  return api.post('/tasks/batch/delete', { ids });
+}
+
+export async function reorderTasks(orders: { id: string; sortOrder: number }[]) {
+  return api.put('/tasks/reorder', { orders });
+}
+
+export async function generateRecurring(id: string) {
+  return api.post<{ task: Task }>(`/tasks/${id}/recurring`);
+}

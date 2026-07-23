@@ -9,7 +9,7 @@ const router = Router();
 
 router.post('/register', rateLimiter, validate(registerSchema), authController.register);
 router.post('/login', rateLimiter, validate(loginSchema), authController.login);
-router.post('/refresh', authController.refresh);
+router.post('/refresh', rateLimiter, authController.refresh);
 router.post('/logout', authController.logout);
 router.get('/me', authenticate, authController.getMe);
 

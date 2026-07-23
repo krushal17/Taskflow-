@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { signAccessToken, signRefreshToken, verifyAccessToken, verifyRefreshToken } from '../src/utils/jwt';
 
 describe('jwt utils', () => {
-  const payload = { userId: 'test-id', role: 'USER' };
+  const payload = { userId: 'test-id', role: 'USER', tokenVersion: 0 };
 
   it('should sign and verify access token', () => {
     const token = signAccessToken(payload);

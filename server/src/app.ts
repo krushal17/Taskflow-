@@ -1,3 +1,4 @@
+import 'express-async-errors';
 import express from 'express';
 import cors from 'cors';
 import helmet from 'helmet';
@@ -7,10 +8,16 @@ import compression from 'compression';
 import { env } from './config/env';
 import authRoutes from './routes/authRoutes';
 import taskRoutes from './routes/taskRoutes';
+import tagRoutes from './routes/tagRoutes';
+import commentRoutes from './routes/commentRoutes';
+import dependencyRoutes from './routes/dependencyRoutes';
+import analyticsRoutes from './routes/analyticsRoutes';
+import activityRoutes from './routes/activityRoutes';
 import { errorHandler } from './middleware/errorHandler';
 
 const app = express();
 
+app.set('trust proxy', 1);
 app.use(helmet());
 app.use(cors({
   origin: env.clientUrl,
@@ -30,6 +37,11 @@ app.get('/api/health', (_req, res) => {
 
 app.use('/api/auth', authRoutes);
 app.use('/api/tasks', taskRoutes);
+app.use('/api/tags', tagRoutes);
+app.use('/api/comments', commentRoutes);
+app.use('/api/dependencies', dependencyRoutes);
+app.use('/api/analytics', analyticsRoutes);
+app.use('/api/activities', activityRoutes);
 
 app.use(errorHandler);
 

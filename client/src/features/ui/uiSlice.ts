@@ -2,6 +2,7 @@ import { createSlice } from '@reduxjs/toolkit';
 
 interface UiState {
   darkMode: boolean;
+  boardView: boolean;
 }
 
 function getInitialDarkMode(): boolean {
@@ -14,6 +15,7 @@ function getInitialDarkMode(): boolean {
 
 const initialState: UiState = {
   darkMode: getInitialDarkMode(),
+  boardView: localStorage.getItem('boardView') === 'true',
 };
 
 const uiSlice = createSlice({
@@ -24,8 +26,12 @@ const uiSlice = createSlice({
       state.darkMode = !state.darkMode;
       localStorage.setItem('darkMode', String(state.darkMode));
     },
+    toggleBoardView(state) {
+      state.boardView = !state.boardView;
+      localStorage.setItem('boardView', String(state.boardView));
+    },
   },
 });
 
-export const { toggleDarkMode } = uiSlice.actions;
+export const { toggleDarkMode, toggleBoardView } = uiSlice.actions;
 export default uiSlice.reducer;

@@ -1,5 +1,6 @@
 import { PrismaClient } from '../src/generated/prisma/client';
 import { PrismaPg } from '@prisma/adapter-pg';
+import { hashSync } from 'bcrypt';
 
 async function main() {
   const connectionString = process.env.DATABASE_URL;
@@ -18,7 +19,7 @@ async function main() {
     create: {
       email: 'demo@example.com',
       name: 'Demo User',
-      password: '$2b$12$LJ3m4ys3Lg4wvG7wK8YY7O3h1v2e3o4a5s6d7f8g9h0j1k2l3z4x5c6v7b8', // "password123"
+      password: hashSync('password123', 12),
     },
   });
 

@@ -1,10 +1,11 @@
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { TaskStatus, TaskPriority } from '../../types';
+import { TaskStatus, TaskPriority, Recurrence } from '../../types';
 import { Button } from '../../components/Button';
 import { Input } from '../../components/Input';
 import { Select } from '../../components/Select';
+import { TagPicker } from '../../components/TagPicker';
 
 const taskSchema = z.object({
   title: z.string().min(1, 'Title is required').max(100, 'Title too long'),
@@ -12,6 +13,7 @@ const taskSchema = z.object({
   status: z.nativeEnum(TaskStatus).optional(),
   priority: z.nativeEnum(TaskPriority).optional(),
   dueDate: z.string().optional(),
+  recurring: z.nativeEnum(Recurrence).optional().nullable(),
 });
 
 export type TaskFormData = z.infer<typeof taskSchema>;
@@ -21,6 +23,8 @@ interface TaskFormProps {
   onSubmit: (data: TaskFormData) => Promise<void>;
   isSubmitting: boolean;
   submitLabel?: string;
+  tagIds?: string[];
+  onTagChange?: (ids: string[]) => void;
 }
 
 const statusOptions = Object.values(TaskStatus).map((s) => ({
@@ -33,7 +37,12 @@ const priorityOptions = Object.values(TaskPriority).map((p) => ({
   label: p,
 }));
 
-export function TaskForm({ defaultValues, onSubmit, isSubmitting, submitLabel = 'Save' }: TaskFormProps) {
+const recurringOptions = [
+  { value: '', label: 'No repeat' },
+  ...Object.values(Recurrence).map((r) => ({ value: r, label: r.charAt(0) + r.slice(1).toLowerCase() })),
+];
+
+export function TaskForm({ defaultValues, onSubmit, isSubmitting, submitLabel = 'Save', tagIds = [], onTagChange }: TaskFormProps) {
   const {
     register,
     handleSubmit,
@@ -46,6 +55,7 @@ export function TaskForm({ defaultValues, onSubmit, isSubmitting, submitLabel = 
       status: TaskStatus.TODO,
       priority: TaskPriority.MEDIUM,
       dueDate: '',
+      recurring: null,
       ...defaultValues,
     },
   });
@@ -70,7 +80,7 @@ export function TaskForm({ defaultValues, onSubmit, isSubmitting, submitLabel = 
           <p className="text-sm text-(--color-danger) px-1">{errors.description.message}</p>
         )}
       </div>
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <Select
           label="Status"
           options={statusOptions}
@@ -89,7 +99,13 @@ export function TaskForm({ defaultValues, onSubmit, isSubmitting, submitLabel = 
           error={errors.dueDate?.message}
           {...register('dueDate')}
         />
+        <Select
+          label="Repeat"
+          options={recurringOptions}
+          {...register('recurring')}
+        />
       </div>
+      {onTagChange && <TagPicker selectedTagIds={tagIds} onChange={onTagChange} />}
       <div className="flex justify-end gap-3 pt-2">
         <Button type="submit" loading={isSubmitting}>
           {submitLabel}

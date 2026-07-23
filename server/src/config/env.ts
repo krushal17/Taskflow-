@@ -11,6 +11,14 @@ function required(key: string): string {
   return value;
 }
 
+function requireMinLength(key: string, min: number): string {
+  const value = required(key);
+  if (value.length < min) {
+    throw new Error(`${key} must be at least ${min} characters long`);
+  }
+  return value;
+}
+
 export const env = {
   port: parseInt(process.env.PORT || '4000', 10),
   nodeEnv: process.env.NODE_ENV || 'development',
@@ -18,8 +26,8 @@ export const env = {
     url: required('DATABASE_URL'),
   },
   jwt: {
-    accessSecret: required('JWT_ACCESS_SECRET'),
-    refreshSecret: required('JWT_REFRESH_SECRET'),
+    accessSecret: requireMinLength('JWT_ACCESS_SECRET', 32),
+    refreshSecret: requireMinLength('JWT_REFRESH_SECRET', 32),
     accessExpiresIn: process.env.JWT_ACCESS_EXPIRES_IN || '15m',
     refreshExpiresIn: process.env.JWT_REFRESH_EXPIRES_IN || '7d',
   },

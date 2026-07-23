@@ -8,6 +8,5 @@ export class AppError extends Error {
     this.statusCode = statusCode;
     this.code = code || 'ERROR';
     this.details = details;
-    Object.setPrototypeOf(this, AppError.prototype);
   }
 }

@@ -12,11 +12,11 @@ async function registerUser(name: string, email: string, password: string) {
   const hashedPassword = await hashPassword(password);
   const user = await prisma.user.create({
     data: { name, email, password: hashedPassword },
-    select: { id: true, email: true, name: true, role: true, createdAt: true, updatedAt: true },
+    select: { id: true, email: true, name: true, role: true, tokenVersion: true, createdAt: true, updatedAt: true },
   });
 
-  const accessToken = signAccessToken({ userId: user.id, role: user.role });
-  const refreshToken = signRefreshToken({ userId: user.id, role: user.role });
+  const accessToken = signAccessToken({ userId: user.id, role: user.role, tokenVersion: user.tokenVersion });
+  const refreshToken = signRefreshToken({ userId: user.id, role: user.role, tokenVersion: user.tokenVersion });
 
   return { user, accessToken, refreshToken };
 }
@@ -34,30 +34,42 @@ async function loginUser(email: string, password: string) {
 
   const { password: _, ...userWithoutPassword } = user;
 
-  const accessToken = signAccessToken({ userId: user.id, role: user.role });
-  const refreshToken = signRefreshToken({ userId: user.id, role: user.role });
+  const accessToken = signAccessToken({ userId: user.id, role: user.role, tokenVersion: user.tokenVersion });
+  const refreshToken = signRefreshToken({ userId: user.id, role: user.role, tokenVersion: user.tokenVersion });
 
   return { user: userWithoutPassword, accessToken, refreshToken };
 }
 
-async function refreshToken(token: string) {
+async function refreshUserToken(token: string) {
   try {
     const payload = verifyRefreshToken(token);
     const user = await prisma.user.findUnique({
       where: { id: payload.userId },
-      select: { id: true, role: true },
+      select: { id: true, role: true, tokenVersion: true },
     });
 
     if (!user) {
       throw new AppError(401, 'User not found', 'USER_NOT_FOUND');
     }
 
-    const accessToken = signAccessToken({ userId: user.id, role: user.role });
-    return { accessToken };
+    if (payload.tokenVersion !== user.tokenVersion) {
+      throw new AppError(401, 'Session expired, please log in again', 'SESSION_EXPIRED');
+    }
+
+    const accessToken = signAccessToken({ userId: user.id, role: user.role, tokenVersion: user.tokenVersion });
+    const newRefreshToken = signRefreshToken({ userId: user.id, role: user.role, tokenVersion: user.tokenVersion });
+    return { accessToken, refreshToken: newRefreshToken };
   } catch (error) {
     if (error instanceof AppError) throw error;
     throw new AppError(401, 'Invalid or expired refresh token', 'INVALID_REFRESH_TOKEN');
   }
+}
+
+async function logoutUser(userId: string) {
+  await prisma.user.update({
+    where: { id: userId },
+    data: { tokenVersion: { increment: 1 } },
+  });
 }
 
 async function getCurrentUser(userId: string) {
@@ -76,6 +88,7 @@ async function getCurrentUser(userId: string) {
 export const authService = {
   register: registerUser,
   login: loginUser,
-  refreshToken,
+  refreshToken: refreshUserToken,
+  logout: logoutUser,
   getCurrentUser,
 };
